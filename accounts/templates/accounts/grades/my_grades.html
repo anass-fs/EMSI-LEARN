@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Notes — EMSI LEARN{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-strong">Mes Notes</h1>
+            <p class="text-sm text-slate-400 mt-0.5">Récapitulatif de vos résultats par cours</p>
+        </div>
+
+        <!-- Overall Average Badge -->
+        <div class="bg-white border border-slate-200 rounded-xl px-6 py-4 shadow-sm flex items-center gap-4">
+            <div class="text-right">
+                <p class="text-xs font-medium text-slate-400 uppercase tracking-wide">Moyenne générale</p>
+                {% if overall_average is not None %}
+                <p class="text-3xl font-black
+                    {% if overall_average >= 14 %}text-green-600
+                    {% elif overall_average >= 12 %}text-emerald-600
+                    {% elif overall_average >= 10 %}text-yellow-600
+                    {% else %}text-red-600{% endif %}">
+                    {{ overall_average }}<span class="text-base font-medium text-slate-400">/20</span>
+                </p>
+                {% else %}
+                <p class="text-2xl font-bold text-slate-300">N/A</p>
+                {% endif %}
+            </div>
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center
+                {% if overall_average is not None %}
+                    {% if overall_average >= 12 %}bg-green-50{% elif overall_average >= 10 %}bg-yellow-50{% else %}bg-red-50{% endif %}
+                {% else %}bg-slate-50{% endif %}">
+                <i data-lucide="bar-chart-2" class="w-6 h-6
+                    {% if overall_average is not None %}
+                        {% if overall_average >= 12 %}text-green-500{% elif overall_average >= 10 %}text-yellow-500{% else %}text-red-500{% endif %}
+                    {% else %}text-slate-300{% endif %}"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Per-course breakdown -->
+    {% if courses_data %}
+    <div class="space-y-4">
+        {% for item in courses_data %}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+            <!-- Course header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-4 h-4 text-primary"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-800">{{ item.course.title }}</h2>
+                        <p class="text-xs text-slate-400">
+                            Prof. {{ item.course.teacher.get_full_name|default:item.course.teacher.username }}
+                        </p>
+                    </div>
+                </div>
+                <!-- Course average -->
+                <div class="text-right">
+                    <p class="text-xs text-slate-400">Moyenne du cours</p>
+                    {% if item.average is not None %}
+                    <p class="text-lg font-bold
+                        {% if item.average >= 14 %}text-green-600
+                        {% elif item.average >= 12 %}text-emerald-600
+                        {% elif item.average >= 10 %}text-yellow-600
+                        {% else %}text-red-600{% endif %}">
+                        {{ item.average }}/20
+                    </p>
+                    {% else %}
+                    <p class="text-sm text-slate-300 font-medium">Non calculée</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Grades table -->
+            {% if item.grades %}
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-left">
+                        <th class="px-6 py-2.5 text-xs font-medium text-slate-500 uppercase tracking-wide">Évaluation</th>
+                        <th class="px-6 py-2.5 text-xs font-medium text-slate-500 uppercase tracking-wide hidden sm:table-cell">Type</th>
+                        <th class="px-6 py-2.5 text-xs font-medium text-slate-500 uppercase tracking-wide hidden md:table-cell text-center">Coefficient</th>
+                        <th class="px-6 py-2.5 text-xs font-medium text-slate-500 uppercase tracking-wide text-right">Note</th>
+                        <th class="px-6 py-2.5 text-xs font-medium text-slate-500 uppercase tracking-wide text-right hidden sm:table-cell">Mention</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for g in item.grades %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-3 font-medium text-slate-700">{{ g.evaluation.title }}</td>
+                        <td class="px-6 py-3 hidden sm:table-cell">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                                {% if g.evaluation.type == 'EXAM' %}bg-purple-50 text-purple-600
+                                {% elif g.evaluation.type == 'CC' %}bg-blue-50 text-blue-600
+                                {% else %}bg-orange-50 text-orange-600{% endif %}">
+                                {{ g.evaluation.get_type_display }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-3 text-center text-slate-500 hidden md:table-cell">× {{ g.evaluation.coefficient }}</td>
+                        <td class="px-6 py-3 text-right">
+                            {% if g.grade %}
+                            <span class="font-bold text-sm
+                                {% if g.grade.value >= 14 %}text-green-600
+                                {% elif g.grade.value >= 12 %}text-emerald-600
+                                {% elif g.grade.value >= 10 %}text-yellow-600
+                                {% else %}text-red-600{% endif %}">
+                                {{ g.grade.value }}/20
+                            </span>
+                            {% else %}
+                            <span class="text-slate-300 text-sm">—</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-3 text-right hidden sm:table-cell">
+                            {% if g.grade %}
+                                {% if g.grade.value >= 14 %}
+                                <span class="text-xs font-semibold text-green-600">Très bien</span>
+                                {% elif g.grade.value >= 12 %}
+                                <span class="text-xs font-semibold text-emerald-600">Bien</span>
+                                {% elif g.grade.value >= 10 %}
+                                <span class="text-xs font-semibold text-yellow-600">Passable</span>
+                                {% else %}
+                                <span class="text-xs font-semibold text-red-500">Insuffisant</span>
+                                {% endif %}
+                            {% else %}
+                            <span class="text-xs text-slate-300">En attente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="px-6 py-6 text-center text-sm text-slate-400">
+                Aucune évaluation définie pour ce cours.
+            </div>
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm px-6 py-16 text-center">
+        <i data-lucide="clipboard-x" class="w-12 h-12 text-slate-200 mx-auto mb-4"></i>
+        <p class="text-base font-semibold text-slate-400">Vous n'êtes inscrit à aucun cours.</p>
+        <p class="text-sm text-slate-300 mt-1 mb-6">Rejoignez un cours pour voir vos notes ici.</p>
+        <a href="{% url 'course_list' %}"
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            Parcourir les cours
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,641 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="fr" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMSI LEARN | {{ login_title|default:"Connexion" }}</title>
+    {% tailwind_css %}
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emsi-deep: #0f2f20;
+            --emsi-mid: #124b2e;
+            --emsi-strong: #1f6a45;
+            --emsi-neon: #38b783;
+            --emsi-gold: #bfa35c;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.22);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f2f20 0%, #124b2e 55%, #0b2518 100%);
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+
+        /* ── Skip link ── */
+        .skip-link {
+            position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+            background: var(--emsi-neon); color: #0b1a12;
+            padding: 10px 18px; border-radius: 0 0 12px 12px;
+            font-weight: 700; font-size: 0.85rem;
+            z-index: 1000; transition: top 0.3s ease;
+            text-decoration: none; box-shadow: 0 8px 24px rgba(0, 230, 118, 0.35);
+        }
+        .skip-link:focus { top: 0; }
+
+        /* ── Layout ── */
+        .page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+        }
+        .page::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(900px circle at 20% 18%, rgba(56, 183, 131, 0.18), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        @media (max-width: 1024px) {
+            .page { grid-template-columns: 1fr; }
+            .scene { display: none; }
+        }
+
+        /* ── Left Scene ── */
+        .scene {
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            color: #e7f6ee;
+            z-index: 1;
+        }
+        .scene-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .scene::after { content: none; }
+        .scene-grid {
+            position: absolute; inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+        .scene-content {
+            position: relative;
+            z-index: 3;
+            padding: 80px;
+            max-width: 720px;
+        }
+        .scene-kicker {
+            display: inline-flex; gap: 10px; align-items: center;
+            padding: 6px 14px; border-radius: 999px;
+            background: rgba(0, 230, 118, 0.12);
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            color: #d5ffe8; font-size: 0.75rem; letter-spacing: 0.2em;
+            text-transform: uppercase; font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .scene-title {
+            font-size: clamp(2.5rem, 4vw, 4.2rem);
+            font-weight: 800; line-height: 1.05; letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+        .scene-title span {
+            color: #d5f2e5; text-shadow: 0 6px 16px rgba(56, 183, 131, 0.16);
+        }
+        .scene-tagline {
+            font-size: 1.1rem; color: rgba(231, 246, 238, 0.8);
+            max-width: 520px; margin-bottom: 32px;
+        }
+        .scene-logo {
+            height: 44px; width: auto;
+            filter: drop-shadow(0 10px 26px rgba(56, 183, 131, 0.18));
+        }
+        .logo-corner {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            z-index: 4;
+        }
+
+        /* ── 3D Sphere & Rings (Centered) ── */
+        .orbital-center {
+            position: absolute;
+            left: 44%;
+            top: 52%;
+            width: 680px;
+            height: 680px;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            pointer-events: none;
+        }
+        .sphere {
+            position: absolute; left: 50%; top: 50%;
+            width: 300px; height: 300px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), rgba(56, 183, 131, 0.25) 35%, rgba(6, 68, 40, 0.7) 65%);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(56, 183, 131, 0.25);
+            animation: sphere-rotate 18s linear infinite;
+            transform-style: preserve-3d;
+            z-index: 2;
+        }
+        .sphere::after {
+            content: '';
+            position: absolute; inset: 10%;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 183, 131, 0.35);
+            opacity: 0.6;
+        }
+        @keyframes sphere-rotate {
+            from { transform: translate(-50%, -50%) rotateY(0deg) rotateX(8deg); }
+            to { transform: translate(-50%, -50%) rotateY(360deg) rotateX(8deg); }
+        }
+
+        .ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 183, 131, 0.35);
+            box-shadow: 0 0 30px rgba(56, 183, 131, 0.2);
+            animation: ring-spin 20s linear infinite;
+        }
+        .ring-1 { width: 520px; height: 520px; animation-duration: 22s; }
+        .ring-2 { width: 420px; height: 420px; animation-duration: 16s; }
+        .ring-3 { width: 600px; height: 600px; animation-duration: 26s; }
+        @keyframes ring-spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+        .particle {
+            position: absolute; border-radius: 999px;
+            background: radial-gradient(circle, rgba(0, 230, 118, 0.9), rgba(201, 168, 76, 0.6));
+            opacity: 0.7;
+            width: var(--size); height: var(--size);
+            left: var(--x); top: var(--y);
+            filter: blur(0.5px);
+            animation: float var(--duration) ease-in-out infinite;
+            animation-delay: var(--delay);
+        }
+        @keyframes float {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            50% { transform: translate3d(0, -18px, 0); }
+        }
+
+        /* ── Right Panel ── */
+        .panel {
+            display: flex; align-items: center; justify-content: center;
+            padding: 48px 28px;
+            grid-template-columns: 1fr 1fr;
+            z-index: 1;
+        }
+        .panel-card {
+            width: 100%; max-width: 640px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 44px 44px 36px;
+            backdrop-filter: blur(24px);
+            box-shadow: 0 28px 70px rgba(15, 23, 42, 0.35), inset 0 1px 1px rgba(255,255,255,0.4);
+            position: relative;
+        }
+        .panel-title {
+            font-size: 2rem; font-weight: 800; color: #f8fafc; margin-bottom: 6px;
+        }
+        .panel-subtitle {
+            color: #cbd5e1; font-size: 0.95rem; margin-bottom: 26px;
+        }
+        .panel-note {
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.16em;
+            color: #86efac; font-weight: 700; margin-bottom: 12px;
+        }
+
+        /* ── Role Cards ── */
+        .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .role-card {
+            border-radius: 16px; padding: 16px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            cursor: pointer; text-align: center;
+            transform-style: preserve-3d;
+        }
+        .role-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); }
+        .role-card.selected {
+            border-color: var(--emsi-neon);
+            box-shadow: 0 0 0 2px rgba(56, 183, 131, 0.22), 0 16px 28px rgba(56, 183, 131, 0.2);
+            transform: translateY(-6px);
+        }
+        .role-icon { width: 26px; height: 26px; margin: 0 auto 8px; color: #d1fae5; }
+        .role-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #e2e8f0; }
+
+        /* ── Floating Labels ── */
+        .field {
+            position: relative;
+            margin-top: 18px;
+        }
+        .field input {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 18px 16px 14px 46px;
+            font-size: 0.95rem;
+            color: #f8fafc;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .field input:focus {
+            border-color: var(--emsi-neon);
+            box-shadow: 0 0 0 4px rgba(56, 183, 131, 0.18);
+            outline: none;
+            background: rgba(255, 255, 255, 0.12);
+        }
+        .field input.input-error {
+            border-color: rgba(248, 113, 113, 0.55);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+        .field input.input-error ~ label { color: #fca5a5; }
+        .field input.input-error ~ .field-icon { color: #fca5a5; }
+        .field label {
+            position: absolute;
+            left: 46px; top: 50%; transform: translateY(-50%);
+            color: #cbd5e1; font-size: 0.85rem; font-weight: 600;
+            pointer-events: none; transition: all 0.2s ease;
+        }
+        .field input:focus ~ label,
+        .field input:not(:placeholder-shown) ~ label {
+            top: 10px; font-size: 0.65rem; color: #86efac; letter-spacing: 0.08em;
+        }
+        .field .field-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: #86efac; transition: color 0.2s ease;
+        }
+        .field input:focus ~ .field-icon { color: var(--emsi-neon); }
+
+        /* ── Checkbox ── */
+        .check {
+            display: flex; align-items: center; gap: 10px; margin-top: 18px;
+            font-size: 0.85rem; color: #e2e8f0; font-weight: 600;
+        }
+        .check input {
+            appearance: none; width: 18px; height: 18px; border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.08); position: relative; cursor: pointer;
+        }
+        .check input:checked {
+            background: var(--emsi-neon); border-color: var(--emsi-neon);
+        }
+        .check input:checked::after {
+            content: ''; position: absolute; inset: 3px;
+            border-radius: 3px; background: #0a2e1a;
+        }
+
+        /* ── Submit Button ── */
+        .btn-primary {
+            width: 100%; margin-top: 22px;
+            border: none; border-radius: 16px;
+            background: linear-gradient(120deg, #0f5a36 0%, #1f6f47 55%, #38b783 100%);
+            color: #0b1a12; font-weight: 800; font-size: 1rem;
+            padding: 16px 20px; cursor: pointer;
+            box-shadow: 0 18px 35px rgba(56, 183, 131, 0.25);
+            position: relative; overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-primary::before {
+            content: ''; position: absolute; top: 0; left: -120%;
+            width: 120%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            transition: transform 0.6s ease;
+        }
+        .btn-primary:hover::before { transform: translateX(220%); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 22px 40px rgba(56, 183, 131, 0.3); }
+        .btn-primary .btn-text { display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary .btn-loader { align-items: center; gap: 8px; }
+        .btn-arrow { transition: transform 0.2s ease; }
+        .btn-primary:hover .btn-arrow { transform: translateX(6px); }
+        .btn-loader { display: none; }
+        .btn-primary.is-loading .btn-text { display: none; }
+        .btn-primary.is-loading .btn-loader { display: inline-flex; }
+
+        /* ── Error Box ── */
+        .error-box {
+            display: flex; gap: 12px; align-items: flex-start;
+            background: linear-gradient(135deg, rgba(248, 113, 113, 0.18), rgba(248, 113, 113, 0.05));
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #fee2e2; padding: 14px; border-radius: 14px; font-size: 0.85rem;
+            margin-bottom: 18px; backdrop-filter: blur(8px);
+            box-shadow: 0 14px 28px rgba(248, 113, 113, 0.14);
+        }
+        .error-title { font-weight: 700; color: #fecaca; margin-bottom: 4px; }
+        .error-subtitle { color: rgba(254, 226, 226, 0.85); }
+
+        /* ── Footer ── */
+        .panel-footer {
+            margin-top: 18px; font-size: 0.75rem; color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <a href="#login-form" class="skip-link">Aller au formulaire de connexion</a>
+
+    <main class="page">
+        <!-- Left Scene -->
+        <section class="scene">
+            <div class="scene-grid"></div>
+            <canvas id="particle-canvas" class="scene-canvas" aria-hidden="true"></canvas>
+            <div class="particles">
+                <span class="particle" style="--x: 12%; --y: 20%; --size: 6px; --duration: 9s; --delay: -1s;"></span>
+                <span class="particle" style="--x: 22%; --y: 68%; --size: 5px; --duration: 8s; --delay: -3s;"></span>
+                <span class="particle" style="--x: 35%; --y: 42%; --size: 4px; --duration: 7s; --delay: -2s;"></span>
+                <span class="particle" style="--x: 48%; --y: 18%; --size: 7px; --duration: 10s; --delay: -4s;"></span>
+                <span class="particle" style="--x: 60%; --y: 62%; --size: 6px; --duration: 9s; --delay: -5s;"></span>
+                <span class="particle" style="--x: 70%; --y: 30%; --size: 5px; --duration: 8s; --delay: -6s;"></span>
+                <span class="particle" style="--x: 82%; --y: 52%; --size: 4px; --duration: 7s; --delay: -7s;"></span>
+                <span class="particle" style="--x: 16%; --y: 84%; --size: 7px; --duration: 10s; --delay: -3s;"></span>
+            </div>
+
+            <img src="{% static 'images/logo_dashboard.png' %}" alt="EMSI" class="scene-logo logo-corner">
+
+            <div class="orbital-center">
+                <div class="ring ring-3"></div>
+                <div class="ring ring-1"></div>
+                <div class="ring ring-2"></div>
+                <div class="sphere"></div>
+            </div>
+
+            <div class="scene-content">
+                <h1 class="scene-title">Bienvenue sur <span>EMSI Learn</span></h1>
+                <p class="scene-tagline">Votre espace pédagogique unifié</p>
+                <p style="color: rgba(231,246,238,0.75); max-width: 520px;">
+                    Accédez à vos cours, ressources et évaluations dans un environnement sécurisé,
+                    conçu pour l’excellence académique.
+                </p>
+            </div>
+        </section>
+
+        <!-- Right Panel -->
+        <section class="panel">
+            <div class="panel-card">
+                <div class="panel-note">Plateforme réservée aux membres EMSI</div>
+                <h2 class="panel-title">{{ login_title|default:"Connexion" }}</h2>
+                <p class="panel-subtitle">Bienvenue. Choisissez votre rôle et saisissez vos identifiants.</p>
+
+                {% if form.errors %}
+                <div class="error-box" role="alert" aria-live="polite">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                    </svg>
+                    <div>
+                        <p class="error-title">Connexion impossible</p>
+                        {% for error in form.non_field_errors %}
+                            {% if "Please enter a correct username" in error %}
+                                <p class="error-subtitle">Nom d'utilisateur ou mot de passe incorrect. Vérifiez aussi le rôle choisi.</p>
+                            {% else %}
+                                <p class="error-subtitle">{{ error }}</p>
+                            {% endif %}
+                        {% empty %}
+                            <p class="error-subtitle">Nom d'utilisateur ou mot de passe incorrect. Vérifiez aussi le rôle choisi.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <form method="post" action="{% url login_action_url %}" id="login-form" novalidate>
+                    {% csrf_token %}
+
+                    {% if show_role_selector %}
+                    <div class="role-grid" role="radiogroup" aria-label="Choisissez votre rôle">
+                        <button type="button" class="role-card selected" data-role="ETUDIANT" role="radio" aria-checked="true" tabindex="0">
+                            <svg class="role-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                            </svg>
+                            <div class="role-label">Étudiant</div>
+                        </button>
+                        <button type="button" class="role-card" data-role="ENSEIGNANT" role="radio" aria-checked="false" tabindex="0">
+                            <svg class="role-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5a2 2 0 002 2h2a2 2 0 002-2"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                            </svg>
+                            <div class="role-label">Enseignant</div>
+                        </button>
+                        <button type="button" class="role-card" data-role="ADMIN" role="radio" aria-checked="false" tabindex="0">
+                            <svg class="role-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                            <div class="role-label">Admin</div>
+                        </button>
+                    </div>
+                    <input type="hidden" name="role" id="role-hidden" value="ETUDIANT">
+                    {% else %}
+                    <input type="hidden" name="role" value="ADMIN">
+                    {% endif %}
+
+                    <div class="field">
+                        <span class="field-icon">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                            </svg>
+                        </span>
+                        <input type="text" name="username" id="id_username" required autofocus placeholder=" "
+                               class="{% if form.errors %}input-error{% endif %}" value="{{ form.username.value|default:'' }}">
+                        <label for="id_username">Nom d'utilisateur</label>
+                    </div>
+
+                    <div class="field">
+                        <span class="field-icon">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </span>
+                        <input type="password" name="password" id="id_password" required placeholder=" "
+                               class="{% if form.errors %}input-error{% endif %} pr-12">
+                        <label for="id_password">Mot de passe</label>
+                        <button type="button" id="toggle-password" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors focus:outline-none">
+                            <svg id="eye-open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
+                            <svg id="eye-closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <label class="check">
+                        <input type="checkbox" name="remember_me">
+                        Se souvenir de moi
+                    </label>
+
+                    <button type="submit" id="submit-btn" class="btn-primary">
+                        <span id="btn-text" class="btn-text">Se connecter <span class="btn-arrow">→</span></span>
+                        <span id="btn-loader" class="btn-loader flex items-center justify-center gap-2">
+                            <svg class="animate-spin h-5 w-5 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            Connexion en cours...
+                        </span>
+                    </button>
+                </form>
+
+                <div class="panel-footer">Plateforme réservée aux membres EMSI.</div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const URLS = {
+                login: "{% url 'login' %}"
+            };
+
+            const form = document.getElementById('login-form');
+            const roleInput = document.getElementById('role-hidden');
+            const roleCards = document.querySelectorAll('.role-card');
+            const submitBtn = document.getElementById('submit-btn');
+            const passwordInput = document.getElementById('id_password');
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const eyeOpen = document.getElementById('eye-open');
+            const eyeClosed = document.getElementById('eye-closed');
+
+            // Password Toggle Logic
+            if (togglePasswordBtn && passwordInput) {
+                togglePasswordBtn.addEventListener('click', () => {
+                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                    passwordInput.setAttribute('type', type);
+                    eyeOpen.classList.toggle('hidden');
+                    eyeClosed.classList.toggle('hidden');
+                });
+            }
+
+            // Button Loading Logic
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    if (form.checkValidity()) {
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('is-loading', 'opacity-80', 'cursor-not-allowed');
+                        submitBtn.setAttribute('aria-busy', 'true');
+                    }
+                });
+            }
+
+            function selectRole(card) {
+                const role = card.dataset.role;
+                roleCards.forEach(c => {
+                    c.classList.remove('selected');
+                    c.setAttribute('aria-checked', 'false');
+                });
+                card.classList.add('selected');
+                card.setAttribute('aria-checked', 'true');
+                if (roleInput) {
+                    roleInput.value = role;
+                }
+            }
+
+            roleCards.forEach(card => {
+                card.addEventListener('click', () => selectRole(card));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectRole(card);
+                    }
+                });
+            });
+
+            const scene = document.querySelector('.scene');
+            const orbital = document.querySelector('.orbital-center');
+            if (scene && orbital) {
+                scene.addEventListener('mousemove', (e) => {
+                    const rect = scene.getBoundingClientRect();
+                    const x = (e.clientX - rect.left) / rect.width - 0.5;
+                    const y = (e.clientY - rect.top) / rect.height - 0.5;
+                    orbital.style.transform = `translate(-50%, -50%) translate3d(${x * 18}px, ${y * 18}px, 0)`;
+                });
+                scene.addEventListener('mouseleave', () => {
+                    orbital.style.transform = 'translate(-50%, -50%)';
+                });
+            }
+        })();
+    </script>
+    <script>
+        (function () {
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const canvas = document.getElementById('particle-canvas');
+            const scene = document.querySelector('.scene');
+            if (!canvas || !scene || prefersReduced) return;
+
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            const palette = [
+                { r: 0, g: 230, b: 118 },
+                { r: 201, g: 168, b: 76 }
+            ];
+
+            function resize() {
+                const rect = scene.getBoundingClientRect();
+                canvas.width = Math.floor(rect.width * window.devicePixelRatio);
+                canvas.height = Math.floor(rect.height * window.devicePixelRatio);
+                canvas.style.width = rect.width + 'px';
+                canvas.style.height = rect.height + 'px';
+                ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+            }
+
+            function seed(count) {
+                particles.length = 0;
+                const rect = scene.getBoundingClientRect();
+                for (let i = 0; i < count; i++) {
+                    const color = palette[Math.floor(Math.random() * palette.length)];
+                    particles.push({
+                        x: Math.random() * rect.width,
+                        y: Math.random() * rect.height,
+                        z: Math.random() * 1.2 + 0.2,
+                        r: color.r,
+                        g: color.g,
+                        b: color.b,
+                        size: Math.random() * 2.2 + 1.2,
+                        speed: Math.random() * 0.4 + 0.2,
+                        drift: Math.random() * 0.6 - 0.3,
+                    });
+                }
+            }
+
+            function draw() {
+                const rect = scene.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                for (const p of particles) {
+                    p.y -= p.speed * p.z;
+                    p.x += p.drift * p.z;
+                    if (p.y < -20) { p.y = rect.height + 20; p.x = Math.random() * rect.width; }
+                    if (p.x < -20) p.x = rect.width + 20;
+                    if (p.x > rect.width + 20) p.x = -20;
+
+                    const alpha = 0.2 + p.z * 0.6;
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha})`;
+                    ctx.shadowColor = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha})`;
+                    ctx.shadowBlur = 10 * p.z;
+                    ctx.arc(p.x, p.y, p.size * p.z, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+                requestAnimationFrame(draw);
+            }
+
+            resize();
+            seed(90);
+            draw();
+            window.addEventListener('resize', () => { resize(); seed(90); });
+        })();
+    </script>
+</body>
+</html>

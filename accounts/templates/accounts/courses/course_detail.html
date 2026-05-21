@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ course.title }} - EMSI LEARN{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-6 flex justify-between items-center">
+        <a href="{% url 'course_list' %}" class="btn btn-ghost btn-sm gap-2">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour à la liste
+        </a>
+        
+        {% if user.role != 'ETUDIANT' %}
+        <div class="flex gap-2">
+            <a href="{% url 'course_update' course.pk %}" class="btn btn-info btn-sm gap-2">
+                <i data-lucide="edit" class="w-4 h-4"></i> Modifier
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="pfa-card rounded-xl overflow-hidden">
+                <div class="h-1 bg-primary"></div>
+                <div class="p-8">
+                    <h1 class="text-2xl font-bold text-strong mb-3">{{ course.title }}</h1>
+                    <div class="text-sm text-slate-500 leading-relaxed">
+                        {{ course.description|linebreaks }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resources Section -->
+            <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                    <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="paperclip" class="w-4 h-4 text-primary"></i>
+                        Ressources pédagogiques
+                        {% if resources %}
+                            <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">{{ resources.count }}</span>
+                        {% endif %}
+                    </h3>
+                </div>
+
+                {% if is_enrolled or user.role != 'ETUDIANT' %}
+
+                    <!-- Upload Form (teacher of this course / admin only) -->
+                    {% if can_manage %}
+                    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100">
+                        <form method="post" action="{% url 'resource_upload' course.pk %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <p class="text-xs font-medium text-slate-500 uppercase tracking-wide mb-3">Ajouter une ressource</p>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                <div class="md:col-span-1">
+                                    {{ resource_form.title }}
+                                </div>
+                                <div class="md:col-span-1">
+                                    {{ resource_form.file }}
+                                </div>
+                                <div class="md:col-span-1">
+                                    {{ resource_form.link }}
+                                </div>
+                                <div class="md:col-span-1">
+                                    <button type="submit"
+                                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap">
+                                        <i data-lucide="plus" class="w-4 h-4"></i>
+                                        Ajouter
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2 italic">* Remplissez soit le fichier, soit le lien.</p>
+                        </form>
+                    </div>
+                    {% endif %}
+
+                    <!-- File List -->
+                    {% if resources %}
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-left">
+                                <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide">Ressource</th>
+                                <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide hidden sm:table-cell">Type</th>
+                                <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide hidden md:table-cell">Date</th>
+                                <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for resource in resources %}
+                            <tr class="hover:bg-slate-50 transition-colors">
+                                <!-- Icon + Title -->
+                                <td class="px-6 py-3">
+                                    <div class="flex items-center gap-3">
+                                        {% if resource.link %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-green-50">
+                                                <i data-lucide="link" class="w-4 h-4 text-green-500"></i>
+                                            </span>
+                                        {% elif ".pdf" in resource.file.name|lower %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50">
+                                                <i data-lucide="file-text" class="w-4 h-4 text-red-500"></i>
+                                            </span>
+                                        {% elif ".doc" in resource.file.name|lower %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-blue-50">
+                                                <i data-lucide="file-type" class="w-4 h-4 text-blue-500"></i>
+                                            </span>
+                                        {% elif ".ppt" in resource.file.name|lower %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-orange-50">
+                                                <i data-lucide="presentation" class="w-4 h-4 text-orange-500"></i>
+                                            </span>
+                                        {% elif ".zip" in resource.file.name|lower or ".rar" in resource.file.name|lower %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-yellow-50">
+                                                <i data-lucide="archive" class="w-4 h-4 text-yellow-600"></i>
+                                            </span>
+                                        {% else %}
+                                            <span class="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100">
+                                                <i data-lucide="file" class="w-4 h-4 text-slate-500"></i>
+                                            </span>
+                                        {% endif %}
+                                        <span class="font-medium text-slate-700">{{ resource.title }}</span>
+                                    </div>
+                                </td>
+
+                                <!-- Type badge -->
+                                <td class="px-6 py-3 hidden sm:table-cell">
+                                    {% if resource.link %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-50 text-green-600">Lien</span>
+                                    {% elif ".pdf" in resource.file.name|lower %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-50 text-red-600">PDF</span>
+                                    {% elif ".docx" in resource.file.name|lower %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-600">DOCX</span>
+                                    {% elif ".doc" in resource.file.name|lower %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-600">DOC</span>
+                                    {% elif ".pptx" in resource.file.name|lower %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-50 text-orange-600">PPTX</span>
+                                    {% elif ".zip" in resource.file.name|lower %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-yellow-50 text-yellow-700">ZIP</span>
+                                    {% else %}
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-500">Fichier</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Date -->
+                                <td class="px-6 py-3 text-slate-400 hidden md:table-cell">
+                                    {{ resource.uploaded_at|date:"d M Y" }}
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-6 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        {% if resource.link %}
+                                            <a href="{{ resource.link }}" target="_blank"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+                                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                                Ouvrir
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'resource_download' resource.pk %}"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors">
+                                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                                                Télécharger
+                                            </a>
+                                        {% endif %}
+                                        
+                                        {% if can_manage %}
+                                        <form method="post" action="{% url 'resource_delete' resource.pk %}" onsubmit="return confirm('Supprimer cette ressource ?')">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-500 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="px-6 py-10 text-center">
+                        <i data-lucide="inbox" class="w-10 h-10 text-slate-300 mx-auto mb-3"></i>
+                        <p class="text-sm text-slate-400">Aucune ressource pour ce cours.</p>
+                        {% if can_manage %}
+                        <p class="text-xs text-slate-300 mt-1">Utilisez le formulaire ci-dessus pour ajouter des fichiers.</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                {% else %}
+                    <!-- Non-enrolled student -->
+                    <div class="px-6 py-8 text-center">
+                        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-amber-50 mx-auto mb-3">
+                            <i data-lucide="lock" class="w-5 h-5 text-amber-500"></i>
+                        </div>
+                        <p class="text-sm font-medium text-slate-700">Accès restreint</p>
+                        <p class="text-xs text-slate-400 mt-1">Inscrivez-vous au cours pour accéder aux ressources.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% if is_enrolled or user.role != 'ETUDIANT' %}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between px-6 py-4 border-b border-slate-100 gap-4">
+                <h3 class="text-base font-semibold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-primary"></i>
+                    Évaluations
+                    <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">{{ course.evaluations.count }}</span>
+                </h3>
+                {% if can_manage %}
+                <a href="{% url 'evaluation_list' course.pk %}"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    Gérer les évaluations
+                </a>
+                {% endif %}
+            </div>
+            {% if course.evaluations.count %}
+            <div class="px-6 py-3 text-sm text-slate-500">
+                {% for eval in course.evaluations.all|slice:":3" %}
+                <div class="flex items-center justify-between py-2 {% if not forloop.last %}border-b border-slate-50{% endif %}">
+                    <span class="font-medium text-slate-700">{{ eval.title }}</span>
+                    <span class="text-xs px-2 py-0.5 rounded
+                        {% if eval.type == 'EXAM' %}bg-purple-50 text-purple-600
+                        {% elif eval.type == 'CC' %}bg-blue-50 text-blue-600
+                        {% else %}bg-orange-50 text-orange-600{% endif %}">
+                        {{ eval.get_type_display }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% if course.evaluations.count > 3 %}
+                <p class="text-xs text-slate-400 pt-2">+ {{ course.evaluations.count|add:"-3" }} autre(s)…</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="px-6 py-6 text-center text-sm text-slate-400">Aucune évaluation créée pour ce cours.</div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="space-y-6">
+            <div class="pfa-card rounded-xl overflow-hidden">
+                <div class="h-1 bg-primary"></div>
+                <div class="p-6">
+                    <h3 class="text-base font-bold text-strong mb-5">Informations</h3>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="user" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase tracking-wide font-medium">Enseignant</p>
+                                <p class="text-sm font-semibold text-strong">{{ course.teacher.get_full_name|default:course.teacher.username }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="calendar" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase tracking-wide font-medium">Créé le</p>
+                                <p class="text-sm font-semibold text-strong">{{ course.created_at|date:"d M Y" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                                <i data-lucide="users" class="w-4 h-4 text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 uppercase tracking-wide font-medium">Étudiants inscrits</p>
+                                <p class="text-sm font-semibold text-strong">{{ course.students.count }} / {{ course.capacity }} places</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if user.role == 'ETUDIANT' %}
+                    <div class="mt-6 pt-5 border-t border-[var(--pfa-border)]">
+                        {% if is_enrolled %}
+                        <a href="{% url 'unenroll_course' course.pk %}"
+                            class="block w-full text-center px-4 py-2.5 text-sm font-semibold text-red-500 border border-red-200 rounded-lg hover:bg-red-500 hover:text-white transition-all">
+                            Se désinscrire
+                        </a>
+                        {% else %}
+                        <a href="{% url 'enroll_course' course.pk %}"
+                            class="block w-full text-center px-4 py-2.5 text-sm font-semibold bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            S'inscrire au cours
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

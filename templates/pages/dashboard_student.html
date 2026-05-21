@@ -1,0 +1,76 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+<div class="space-y-8 pb-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+            <h1 class="text-4xl font-black text-white tracking-tighter mb-2 italic">Mon Espace Étudiant</h1>
+            <p class="text-slate-500 font-medium">Suivez votre progression et vos ressources académiques.</p>
+        </div>
+        <div class="px-6 py-3 bg-white/5 border border-white/10 rounded-3xl">
+            <p class="text-[10px] font-black text-slate-500 uppercase">Moyenne S2</p>
+            <p class="text-2xl font-black text-white italic">16.50 <span class="text-xs text-slate-500">/ 20</span></p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <!-- Courses Bento Card -->
+        <div class="col-span-12 lg:col-span-8 bento-card p-0 overflow-hidden">
+            <div class="p-8 border-b border-white/5 bg-white/[0.01]">
+                <h3 class="text-xl font-black text-white italic">Mes Cours Inscrits</h3>
+            </div>
+            <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Course Card -->
+                <div class="p-6 bg-white/5 border border-white/5 rounded-3xl hover:border-primary/50 transition-all group">
+                    <h4 class="text-lg font-bold text-white mb-1">Architecture SI</h4>
+                    <p class="text-[10px] text-primary font-black uppercase mb-4 tracking-widest">Prof. Mourchid</p>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="flex-1 bg-white/5 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-primary h-full w-[80%]"></div>
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-400">80%</span>
+                    </div>
+                    <button class="w-full py-3 bg-white/5 border border-white/5 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-primary transition-all">Accéder</button>
+                </div>
+                <!-- Course Card 2 -->
+                <div class="p-6 bg-white/5 border border-white/5 rounded-3xl hover:border-accent/50 transition-all group">
+                    <h4 class="text-lg font-bold text-white mb-1">Java Avancé</h4>
+                    <p class="text-[10px] text-accent font-black uppercase mb-4 tracking-widest">Prof. Bennani</p>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="flex-1 bg-white/5 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-accent h-full w-[45%]"></div>
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-400">45%</span>
+                    </div>
+                    <button class="w-full py-3 bg-white/5 border border-white/5 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-accent transition-all">Accéder</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grade Report Summary -->
+        <div class="col-span-12 lg:col-span-4 bento-card">
+            <h3 class="font-black text-white mb-8 italic text-lg tracking-tight">Derniers Résultats</h3>
+            <div class="space-y-6">
+                <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                    <div>
+                        <p class="text-sm font-bold text-white">Base de données</p>
+                        <p class="text-[10px] text-slate-500 font-medium">Contrôle Continu 1</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-black text-emerald-500 italic">18/20</p>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                    <div>
+                        <p class="text-sm font-bold text-white">Python Django</p>
+                        <p class="text-[10px] text-slate-500 font-medium">Mini Projet</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-black text-primary italic">19/20</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

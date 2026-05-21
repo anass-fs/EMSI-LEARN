@@ -1,0 +1,118 @@
+{% load static tailwind_tags %}
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EMSI LEARN{% endblock %}</title>
+    {% tailwind_css %}
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (systemPrefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        :root[data-theme='dark'] {
+            color-scheme: dark;
+            --pfa-bg: #0f172a;
+            --pfa-card: #1e293b;
+            --pfa-border: rgba(255, 255, 255, 0.07);
+            --pfa-text: #94a3b8;
+            --pfa-text-strong: #f1f5f9;
+            --pfa-glass: rgba(255, 255, 255, 0.04);
+            --pfa-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.4);
+            --pfa-overlay-a: rgba(15, 123, 63, 0.14);
+            --pfa-overlay-b: rgba(15, 123, 63, 0.08);
+        }
+        :root[data-theme='light'] {
+            color-scheme: light;
+            --pfa-bg: #f8fafc;
+            --pfa-card: #ffffff;
+            --pfa-border: rgba(148, 163, 184, 0.2);
+            --pfa-text: #64748b;
+            --pfa-text-strong: #1e293b;
+            --pfa-glass: rgba(255, 255, 255, 0.9);
+            --pfa-shadow: 0 1px 8px -2px rgba(0, 0, 0, 0.06);
+            --pfa-overlay-a: rgba(15, 123, 63, 0.06);
+            --pfa-overlay-b: rgba(15, 123, 63, 0.04);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--pfa-bg);
+            color: var(--pfa-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .theme-backdrop {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -10;
+            background:
+                radial-gradient(500px circle at 10% 8%, var(--pfa-overlay-a), transparent 60%),
+                radial-gradient(400px circle at 90% 92%, var(--pfa-overlay-b), transparent 60%);
+        }
+        .pfa-card {
+            background-color: var(--pfa-card);
+            border: 1px solid var(--pfa-border);
+            box-shadow: var(--pfa-shadow);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .pfa-glass {
+            background-color: var(--pfa-glass);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--pfa-border);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .text-strong { color: var(--pfa-text-strong); }
+
+        :root[data-theme='light'] .text-slate-300 { color: #94a3b8 !important; }
+        :root[data-theme='light'] .text-slate-400 { color: #64748b !important; }
+        :root[data-theme='light'] .text-slate-500 { color: #64748b !important; }
+        :root[data-theme='light'] .bg-white\/5 { background-color: rgba(15, 123, 63, 0.04) !important; }
+        :root[data-theme='light'] .bg-white\/10 { background-color: rgba(15, 123, 63, 0.08) !important; }
+        :root[data-theme='light'] .border-white\/5 { border-color: rgba(15, 123, 63, 0.12) !important; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--pfa-border); border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen flex p-4 gap-4 overflow-hidden">
+    <div class="theme-backdrop"></div>
+    {% include 'partials/_sidebar.html' %}
+    <div class="flex-1 flex flex-col gap-4 h-[calc(100vh-2rem)] overflow-hidden">
+        {% include 'partials/_topbar.html' %}
+        <main class="flex-1 overflow-y-auto pr-2 custom-scrollbar">
+            {% if messages %}
+            <div class="mb-5 space-y-2">
+                {% for message in messages %}
+                <div class="flex items-center gap-3 p-4 rounded-xl border-l-4 {% if message.tags == 'error' %}border-l-red-500 bg-red-50 border border-red-100 text-red-700{% else %}border-l-primary bg-primary/5 border border-primary/10 text-primary{% endif %}">
+                    <i data-lucide="{% if message.tags == 'error' %}alert-circle{% else %}check-circle{% endif %}" class="w-4 h-4 flex-shrink-0"></i>
+                    <p class="text-sm font-medium">{{ message }}</p>
+                    <button onclick="this.parentElement.remove()" class="ml-auto opacity-40 hover:opacity-100 transition-opacity">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('hidden');
+        }
+        lucide.createIcons();
+        if (typeof window.updateThemeIcons === 'function') {
+            window.updateThemeIcons(document.documentElement.getAttribute('data-theme'));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — EMSI LEARN{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-2xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-strong">Notifications</h1>
+            {% if unread_count %}
+            <p class="text-sm text-slate-400 mt-0.5">
+                <span class="font-semibold text-primary">{{ unread_count }}</span>
+                nouvelle{{ unread_count|pluralize }} marquée{{ unread_count|pluralize }} comme lue{{ unread_count|pluralize }}
+            </p>
+            {% else %}
+            <p class="text-sm text-slate-400 mt-0.5">Tout est à jour</p>
+            {% endif %}
+        </div>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center
+            {% if unread_count %}bg-primary/10{% else %}bg-slate-50{% endif %}">
+            <i data-lucide="bell"
+                class="w-5 h-5 {% if unread_count %}text-primary{% else %}text-slate-300{% endif %}"></i>
+        </div>
+    </div>
+
+    <!-- Notification list -->
+    {% if notifications %}
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <ul class="divide-y divide-slate-100">
+            {% for notif in notifications %}
+            <li class="flex items-start gap-4 px-5 py-4 hover:bg-slate-50 transition-colors">
+
+                <!-- Icon by type -->
+                <div class="flex-shrink-0 mt-0.5">
+                    {% if notif.type == 'GRADE' %}
+                    <div class="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4 text-green-500"></i>
+                    </div>
+                    {% else %}
+                    <div class="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center">
+                        <i data-lucide="paperclip" class="w-4 h-4 text-blue-500"></i>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Content -->
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm text-slate-800 leading-snug">{{ notif.message }}</p>
+                    <div class="flex items-center gap-3 mt-1">
+                        <span class="text-xs text-slate-400">{{ notif.created_at|timesince }} ago</span>
+                        {% if notif.course %}
+                        <a href="{% url 'course_detail' notif.course.pk %}"
+                            class="text-xs text-primary hover:text-primary/80 font-medium transition-colors">
+                            Voir le cours →
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Type badge -->
+                <div class="flex-shrink-0">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                        {% if notif.type == 'GRADE' %}bg-green-50 text-green-600
+                        {% else %}bg-blue-50 text-blue-600{% endif %}">
+                        {{ notif.get_type_display }}
+                    </span>
+                </div>
+
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm px-6 py-16 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-slate-50 flex items-center justify-center mx-auto mb-4">
+            <i data-lucide="bell-off" class="w-7 h-7 text-slate-300"></i>
+        </div>
+        <p class="text-base font-semibold text-slate-400">Aucune notification</p>
+        <p class="text-sm text-slate-300 mt-1">
+            Vous serez notifié lorsqu'une note est publiée ou un fichier ajouté.
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

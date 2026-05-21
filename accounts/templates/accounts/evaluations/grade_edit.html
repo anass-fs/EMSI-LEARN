@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}Saisie des notes — {{ evaluation.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Breadcrumb + Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
+                <a href="{% url 'course_list' %}" class="hover:text-slate-600 transition-colors">Cours</a>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <a href="{% url 'evaluation_list' course.pk %}" class="hover:text-slate-600 transition-colors">Évaluations</a>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="text-slate-600 font-medium">Saisie</span>
+            </div>
+            <h1 class="text-2xl font-bold text-strong">{{ evaluation.title }}</h1>
+            <div class="flex items-center gap-3 mt-1">
+                <p class="text-sm text-slate-400">{{ course.title }}</p>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
+                    {% if evaluation.type == 'EXAM' %}bg-purple-50 text-purple-700
+                    {% elif evaluation.type == 'CC' %}bg-blue-50 text-blue-700
+                    {% else %}bg-orange-50 text-orange-700{% endif %}">
+                    {{ evaluation.get_type_display }}
+                </span>
+                <span class="text-xs text-slate-400 font-medium">Coefficient × {{ evaluation.coefficient }}</span>
+            </div>
+        </div>
+        <a href="{% url 'evaluation_list' course.pk %}"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-500 border border-[var(--pfa-border)] rounded-lg hover:text-strong transition-colors self-start">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Retour aux évaluations
+        </a>
+    </div>
+
+    <!-- Grade Entry Table -->
+    <form method="post">
+        {% csrf_token %}
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+
+            <!-- Table Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+                    Étudiants inscrits
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">
+                        {{ students_with_grades|length }}
+                    </span>
+                </h2>
+                <p class="text-xs text-slate-400">Notes sur 20 — laisser vide pour ne pas saisir</p>
+            </div>
+
+            {% if students_with_grades %}
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-left">
+                        <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide">Étudiant</th>
+                        <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-center">Note actuelle</th>
+                        <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-center w-40">Nouvelle note /20</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in students_with_grades %}
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <!-- Student identity -->
+                        <td class="px-6 py-3.5">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold flex-shrink-0">
+                                    {{ item.student.username|slice:":2"|upper }}
+                                </div>
+                                <div>
+                                    <p class="font-medium text-slate-800">
+                                        {{ item.student.get_full_name|default:item.student.username }}
+                                    </p>
+                                    <p class="text-xs text-slate-400">{{ item.student.username }}</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Current grade -->
+                        <td class="px-6 py-3.5 text-center">
+                            {% if item.grade %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-sm font-bold
+                                {% if item.grade.value >= 14 %}bg-green-50 text-green-700
+                                {% elif item.grade.value >= 12 %}bg-emerald-50 text-emerald-600
+                                {% elif item.grade.value >= 10 %}bg-yellow-50 text-yellow-700
+                                {% else %}bg-red-50 text-red-600{% endif %}">
+                                {{ item.grade.value }}/20
+                            </span>
+                            {% else %}
+                            <span class="text-slate-300 text-xs">—</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Grade input -->
+                        <td class="px-6 py-3.5 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <input
+                                    type="number"
+                                    name="grade_{{ item.student.pk }}"
+                                    value="{% if item.grade %}{{ item.grade.value }}{% endif %}"
+                                    step="0.5" min="0" max="20"
+                                    placeholder="—"
+                                    class="w-20 px-3 py-1.5 text-sm text-center border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-transparent bg-white">
+                                <span class="text-xs text-slate-400 font-medium">/20</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Save Button -->
+            <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                <p class="text-xs text-slate-400">
+                    <i data-lucide="info" class="w-3.5 h-3.5 inline mr-1"></i>
+                    Les notes existantes seront écrasées si vous en saisissez une nouvelle.
+                </p>
+                <button type="submit"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-lg transition-colors">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Enregistrer toutes les notes
+                </button>
+            </div>
+
+            {% else %}
+            <div class="px-6 py-12 text-center">
+                <i data-lucide="users" class="w-10 h-10 text-slate-200 mx-auto mb-3"></i>
+                <p class="text-sm text-slate-400">Aucun étudiant inscrit à ce cours.</p>
+            </div>
+            {% endif %}
+
+        </div>
+    </form>
+
+</div>
+{% endblock %}

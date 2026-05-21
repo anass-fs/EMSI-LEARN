@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0B1220; }
+        .glass-login { background: rgba(17, 25, 39, 0.6); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6 overflow-hidden">
+    
+    <!-- Background decor -->
+    <div class="fixed inset-0 -z-10">
+        <div class="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/20 rounded-full blur-[150px] animate-pulse"></div>
+        <div class="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-accent/10 rounded-full blur-[150px]"></div>
+    </div>
+
+    <div class="w-full max-w-[480px] animate-in fade-in zoom-in duration-700">
+        <div class="glass-login p-12 rounded-[3.5rem] shadow-2xl relative overflow-hidden">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <div class="w-20 h-20 bg-primary rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-2xl shadow-primary/40 rotate-6">
+                    <i data-lucide="graduation-cap" class="text-white w-12 h-12"></i>
+                </div>
+                <h1 class="text-4xl font-black text-white tracking-tighter italic">EMSI LEARN</h1>
+                <p class="text-slate-500 font-medium mt-2">Votre portail pédagogique 2026</p>
+            </div>
+
+            <!-- Form -->
+            <form class="space-y-6">
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-5 mb-2 block">Identifiant</label>
+                    <div class="relative group">
+                        <i data-lucide="user" class="absolute left-6 top-5 w-5 h-5 text-slate-600 group-focus-within:text-primary transition-colors"></i>
+                        <input type="text" placeholder="ex: p123456" class="w-full bg-white/5 border border-white/5 rounded-[1.5rem] py-5 pl-16 pr-6 text-white focus:ring-2 focus:ring-primary focus:bg-white/10 outline-none transition-all font-medium">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-5 mb-2 block">Mot de passe</label>
+                    <div class="relative group">
+                        <i data-lucide="lock" class="absolute left-6 top-5 w-5 h-5 text-slate-600 group-focus-within:text-primary transition-colors"></i>
+                        <input type="password" placeholder="••••••••" class="w-full bg-white/5 border border-white/5 rounded-[1.5rem] py-5 pl-16 pr-6 text-white focus:ring-2 focus:ring-primary focus:bg-white/10 outline-none transition-all font-medium">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between px-4">
+                    <label class="flex items-center gap-3 cursor-pointer group">
+                        <input type="checkbox" class="w-5 h-5 bg-white/5 border-white/10 rounded-lg text-primary focus:ring-0 transition-all">
+                        <span class="text-xs text-slate-500 group-hover:text-slate-300">Rester connecté</span>
+                    </label>
+                    <a href="#" class="text-xs font-black text-primary uppercase tracking-widest hover:underline">Oublié ?</a>
+                </div>
+
+                <button type="button" class="w-full bg-primary hover:bg-indigo-500 py-5 rounded-[1.8rem] text-white font-black shadow-2xl shadow-primary/20 transform active:scale-95 transition-all uppercase tracking-widest">
+                    Se Connecter
+                </button>
+            </form>
+        </div>
+        
+        <p class="text-center mt-12 text-slate-600 text-[10px] font-black uppercase tracking-[0.4em] italic opacity-50">
+            © 2026 École Marocaine des Sciences de l'Ingénieur
+        </p>
+    </div>
+
+    <script> lucide.createIcons(); </script>
+</body>
+</html>

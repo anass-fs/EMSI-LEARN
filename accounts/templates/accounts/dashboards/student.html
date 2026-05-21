@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Banner -->
+    <div class="pfa-card rounded-xl p-6 border-l-4 border-primary">
+        <h1 class="text-2xl font-bold text-strong mb-1">Salut, {{ user.first_name|default:user.username }} !</h1>
+        <p class="text-sm text-slate-500">Tu es inscrit à <span class="text-primary font-semibold">{{ stats.enrollment_count }} cours</span> ce semestre.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Mes Cours -->
+        <div class="lg:col-span-2 space-y-4">
+            <h2 class="text-sm font-semibold text-strong flex items-center gap-2">
+                <i data-lucide="book-open" class="w-4 h-4 text-primary"></i> Mes Cours
+            </h2>
+
+            {% for enrollment in stats.enrollments %}
+            <div class="pfa-card rounded-xl p-5">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                        <i data-lucide="book" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="text-sm font-semibold text-strong">{{ enrollment.course.title }}</h3>
+                            <span class="text-xs font-medium bg-primary/10 text-primary px-2 py-0.5 rounded-full flex-shrink-0">Actif</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-4">Prof. {{ enrollment.course.teacher.last_name }}</p>
+                        <a href="{% url 'course_detail' enrollment.course.pk %}"
+                            class="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium text-primary border border-primary/30 rounded-lg hover:bg-primary hover:text-white transition-all">
+                            Accéder au cours
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="pfa-card rounded-xl p-10 text-center">
+                <i data-lucide="book-open" class="w-8 h-8 text-slate-400 mx-auto mb-3"></i>
+                <p class="text-sm text-slate-500">Aucun cours pour le moment</p>
+                <a href="{% url 'course_list' %}"
+                    class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-primary/90 transition-colors">
+                    Parcourir le catalogue
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Mes Résultats -->
+        <div class="space-y-4">
+            <h2 class="text-sm font-semibold text-strong flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-primary"></i> Mes Résultats
+            </h2>
+            <div class="pfa-card rounded-xl p-5">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-xs text-slate-500 font-medium">Moyenne Générale</span>
+                    <span class="text-xl font-bold text-strong">
+                        {{ stats.average_grade|floatformat:2 }}<span class="text-xs text-slate-500 ml-1">/20</span>
+                    </span>
+                </div>
+                <div class="h-px bg-[var(--pfa-border)] w-full mb-4"></div>
+                <div class="space-y-3">
+                    {% for grade in stats.recent_grades %}
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-slate-500 truncate pr-2">{{ grade.evaluation.title }}</span>
+                        <span class="text-xs font-semibold text-primary flex-shrink-0">{{ grade.value }}/20</span>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-slate-500 text-center py-2">Aucune note saisie</p>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'my_grades' %}"
+                    class="w-full mt-4 py-2 border border-primary/30 text-primary text-xs font-medium rounded-lg flex items-center justify-center gap-2 hover:bg-primary hover:text-white transition-all">
+                    Voir toutes mes notes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

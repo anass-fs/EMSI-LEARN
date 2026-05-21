@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}EMSI{% endblock %}
+{% block page_title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="card bg-gradient-to-r from-primary to-primary-focus text-primary-content shadow-xl overflow-hidden">
+        <div class="card-body py-10 relative">
+            <div class="flex justify-between items-start">
+                <div class="max-w-xl">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="badge badge-outline text-white border-white/30 px-4 py-3 font-bold">
+                            ANNÉE {{ annee_universitaire }}
+                        </span>
+                        <span class="badge badge-secondary px-4 py-3 font-bold uppercase tracking-widest shadow-lg">
+                            {{ user.get_role_display }}
+                        </span>
+                    </div>
+                    <h2 class="text-4xl font-black mb-2 text-white text-left">Ravi de vous revoir, {{ user.first_name|default:user.username }} !</h2>
+                    <p class="opacity-80 text-white text-left text-lg">Gérez vos ressources pédagogiques et suivez vos progrès en toute simplicité.</p>
+                </div>
+                <i data-lucide="graduation-cap" class="hidden md:block w-32 h-32 opacity-10 text-white"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Grid Dynamique -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        {% if user.role == 'ADMIN' %}
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-primary">
+                    <i data-lucide="users"></i>
+                </div>
+                <div class="stat-title text-left">Total Utilisateurs</div>
+                <div class="stat-value text-primary text-left">{{ stats.total_users }}</div>
+            </div>
+        </div>
+        
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-secondary">
+                    <i data-lucide="user-check"></i>
+                </div>
+                <div class="stat-title text-left">Enseignants</div>
+                <div class="stat-value text-secondary text-left">{{ stats.total_teachers }}</div>
+            </div>
+        </div>
+
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-info">
+                    <i data-lucide="graduation-cap"></i>
+                </div>
+                <div class="stat-title text-left">Étudiants</div>
+                <div class="stat-value text-info text-left">{{ stats.total_students }}</div>
+            </div>
+        </div>
+
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-success">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div class="stat-title text-left">Administrateurs</div>
+                <div class="stat-value text-success text-left">{{ stats.total_admins }}</div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- Stats pour Enseignants/Etudiants (Sera complété par les cours réels en S3) -->
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-primary">
+                    <i data-lucide="book-open"></i>
+                </div>
+                <div class="stat-title text-left">Mes Cours</div>
+                <div class="stat-value text-primary text-left">0</div>
+            </div>
+        </div>
+        <div class="stats shadow bg-base-100 border border-base-300">
+            <div class="stat">
+                <div class="stat-figure text-info">
+                    <i data-lucide="file-text"></i>
+                </div>
+                <div class="stat-title text-left">Ressources</div>
+                <div class="stat-value text-info text-left">0</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Actions Rapides & Activités -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+        <div class="lg:col-span-2 space-y-6 text-left">
+            <div class="bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2 text-left">
+                    <i data-lucide="clock" class="text-secondary w-5 h-5"></i> Activités Récentes
+                </h3>
+                <div class="flex flex-col items-center justify-center py-10 text-base-content/50 italic">
+                    <i data-lucide="inbox" class="w-12 h-12 mb-2 opacity-20"></i>
+                    Aucune activité récente pour le moment.
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6 text-left">
+            <div class="bg-base-100 p-6 rounded-2xl shadow-sm border border-base-300">
+                <h3 class="text-xl font-bold mb-4 text-left">Raccourcis</h3>
+                <div class="flex flex-col gap-3">
+                    {% if user.role == 'ADMIN' %}
+                    <a href="/admin/accounts/user/add/" class="btn btn-outline btn-primary justify-start gap-3">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Créer un compte
+                    </a>
+                    <a href="/admin/" class="btn btn-outline btn-secondary justify-start gap-3">
+                        <i data-lucide="layout" class="w-4 h-4"></i> Panel d'administration
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{% url 'profile' %}" class="btn btn-outline justify-start gap-3">
+                        <i data-lucide="settings" class="w-4 h-4"></i> Paramètres Profil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+</script>
+{% endblock %}

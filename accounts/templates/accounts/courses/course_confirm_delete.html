@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer le cours - EMSI LEARN{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="pfa-card rounded-xl overflow-hidden">
+        <div class="h-1 bg-red-500"></div>
+        <div class="p-8 text-center">
+            <div class="w-14 h-14 rounded-xl bg-red-50 flex items-center justify-center mx-auto mb-5">
+                <i data-lucide="alert-triangle" class="w-7 h-7 text-red-500"></i>
+            </div>
+
+            <h2 class="text-xl font-bold text-strong mb-2">Supprimer le cours ?</h2>
+            <p class="text-sm text-slate-500 mb-8 leading-relaxed">
+                Êtes-vous sûr de vouloir supprimer
+                <span class="font-semibold text-strong">"{{ course.title }}"</span> ?
+                Cette action est irréversible et supprimera toutes les ressources, évaluations et notes associées.
+            </p>
+
+            <form method="post" class="flex gap-3 justify-center">
+                {% csrf_token %}
+                <a href="{% url 'course_list' %}"
+                    class="px-5 py-2 text-sm font-medium text-slate-500 border border-[var(--pfa-border)] rounded-lg hover:bg-slate-50 hover:text-strong transition-colors">
+                    Annuler
+                </a>
+                <button type="submit"
+                    class="px-5 py-2 text-sm font-medium text-white bg-red-500 rounded-lg hover:bg-red-600 transition-colors">
+                    Oui, supprimer
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

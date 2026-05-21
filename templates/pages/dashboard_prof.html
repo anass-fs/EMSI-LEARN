@@ -1,0 +1,79 @@
+{% extends 'layouts/base.html' %}
+
+{% block content %}
+<div class="space-y-8 pb-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+            <h1 class="text-4xl font-black text-white tracking-tighter mb-2 italic">Espace Enseignant</h1>
+            <p class="text-slate-500 font-medium">Gestion de vos modules et évaluations — Semestre 2.</p>
+        </div>
+        <div class="flex gap-4">
+            <button class="px-8 py-4 bg-primary rounded-3xl text-sm font-black text-white shadow-2xl shadow-primary/30 hover:scale-105 transition-all">
+                Nouveau Support
+            </button>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <!-- Dashboard Content -->
+        <div class="col-span-12 lg:col-span-8 grid grid-cols-2 gap-6">
+            <!-- Courses List -->
+            <div class="col-span-2 bento-card p-0 overflow-hidden">
+                <div class="p-8 border-b border-white/5 flex justify-between items-center bg-white/[0.01]">
+                    <h3 class="text-xl font-black text-white tracking-tight">Mes Modules</h3>
+                    <i data-lucide="filter" class="w-4 h-4 text-slate-500 cursor-pointer"></i>
+                </div>
+                <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Course Item -->
+                    <div class="p-6 bg-white/5 border border-white/5 rounded-3xl group hover:border-primary/50 transition-all cursor-pointer">
+                        <div class="w-12 h-12 bg-indigo-500/10 text-primary rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="database"></i>
+                        </div>
+                        <h4 class="text-lg font-black text-white mb-2">Base de données</h4>
+                        <p class="text-xs text-slate-500 font-medium mb-6">48 Étudiants inscrits — 3IIR S2</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase text-slate-400">12 Supports</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-primary"></i>
+                        </div>
+                    </div>
+                    <!-- Course Item 2 -->
+                    <div class="p-6 bg-white/5 border border-white/5 rounded-3xl group hover:border-accent/50 transition-all cursor-pointer">
+                        <div class="w-12 h-12 bg-cyan-500/10 text-accent rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="code"></i>
+                        </div>
+                        <h4 class="text-lg font-black text-white mb-2">Développement Web</h4>
+                        <p class="text-xs text-slate-500 font-medium mb-6">52 Étudiants inscrits — MIAGE S2</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-black uppercase text-slate-400">8 Supports</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 text-accent"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Widgets -->
+        <div class="col-span-12 lg:col-span-4 space-y-6">
+            <div class="bento-card">
+                <h3 class="font-black text-white mb-6 italic">Saisie des Notes</h3>
+                <div class="space-y-4">
+                    <div class="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-bold text-white">Contrôle Continu 1</p>
+                            <p class="text-[10px] text-emerald-500 font-black">Terminé — 100%</p>
+                        </div>
+                        <i data-lucide="check-circle-2" class="text-emerald-500"></i>
+                    </div>
+                    <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex items-center justify-between group cursor-pointer hover:bg-amber-500/20 transition-all">
+                        <div>
+                            <p class="text-sm font-bold text-white">Examen Final</p>
+                            <p class="text-[10px] text-amber-500 font-black uppercase">À Saisir</p>
+                        </div>
+                        <i data-lucide="pen-tool" class="text-amber-500 group-hover:rotate-12 transition-transform"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

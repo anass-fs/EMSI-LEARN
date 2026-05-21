@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div>
+        <h1 class="text-2xl font-bold text-strong">Tableau de bord <span class="text-primary">Admin</span></h1>
+        <p class="text-sm text-slate-500 mt-0.5">Bienvenue dans le centre de pilotage EMSI LEARN.</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="pfa-card rounded-xl p-5">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Utilisateurs</p>
+                    <h3 class="text-2xl font-bold text-strong">{{ stats.total_users }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="pfa-card rounded-xl p-5">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                    <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Étudiants</p>
+                    <h3 class="text-2xl font-bold text-strong">{{ stats.total_students }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="pfa-card rounded-xl p-5">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Enseignants</p>
+                    <h3 class="text-2xl font-bold text-strong">{{ stats.total_teachers }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="pfa-card rounded-xl p-5">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary flex-shrink-0">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Cours Actifs</p>
+                    <h3 class="text-2xl font-bold text-strong">{{ stats.total_courses }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions + Recent Users -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="pfa-card rounded-xl p-6">
+            <h2 class="text-sm font-semibold text-strong mb-4 flex items-center gap-2">
+                <i data-lucide="zap" class="w-4 h-4 text-primary"></i> Actions Rapides
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a href="{% url 'course_list' %}"
+                    class="flex items-center gap-3 p-4 rounded-lg border border-[var(--pfa-border)] hover:border-primary/40 hover:bg-primary/5 transition-all group">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-sm font-medium text-strong">Tous les Cours</span>
+                </a>
+                <a href="{% url 'course_create' %}"
+                    class="flex items-center gap-3 p-4 rounded-lg border border-[var(--pfa-border)] hover:border-primary/40 hover:bg-primary/5 transition-all group">
+                    <div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    </div>
+                    <span class="text-sm font-medium text-strong">Créer un Cours</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="pfa-card rounded-xl p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-sm font-semibold text-strong flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4 text-primary"></i> Utilisateurs récents
+                </h2>
+                <a href="/admin/accounts/user/" class="text-xs font-medium text-primary hover:underline">Gérer tout</a>
+            </div>
+            <div class="space-y-2">
+                {% for recent_user in recent_users %}
+                <div class="flex items-center gap-3 p-3 rounded-lg border border-[var(--pfa-border)] hover:bg-primary/5 transition-all">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center font-semibold text-white text-xs flex-shrink-0
+                        {% if recent_user.role == 'ADMIN' %}bg-red-500
+                        {% elif recent_user.role == 'ENSEIGNANT' %}bg-blue-500
+                        {% else %}bg-primary{% endif %}">
+                        {{ recent_user.username|slice:":2"|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-strong truncate">{{ recent_user.username }}</p>
+                        <p class="text-xs text-slate-500">{{ recent_user.get_role_display }}</p>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                </div>
+                {% empty %}
+                <p class="text-center text-slate-500 py-6 text-sm">Aucun utilisateur inscrit</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

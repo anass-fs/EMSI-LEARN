@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Évaluations — {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Breadcrumb + Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <div class="flex items-center gap-2 text-sm text-slate-400 mb-1">
+                <a href="{% url 'course_list' %}" class="hover:text-slate-600 transition-colors">Cours</a>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <a href="{% url 'course_detail' course.pk %}" class="hover:text-slate-600 transition-colors">{{ course.title }}</a>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="text-slate-600 font-medium">Évaluations</span>
+            </div>
+            <h1 class="text-2xl font-bold text-strong">Gestion des évaluations</h1>
+            <p class="text-sm text-slate-400 mt-0.5">{{ course.title }}</p>
+        </div>
+        <a href="{% url 'course_detail' course.pk %}"
+            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-500 border border-[var(--pfa-border)] rounded-lg hover:text-strong transition-colors">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            Retour au cours
+        </a>
+    </div>
+
+    <!-- Create Evaluation Form -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-primary"></i>
+                Créer une évaluation
+            </h2>
+        </div>
+        <form method="post" class="px-6 py-5">
+            {% csrf_token %}
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-1">
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">Titre</label>
+                    {{ form.title }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">Type</label>
+                    {{ form.type }}
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">Coefficient</label>
+                    {{ form.coefficient }}
+                </div>
+            </div>
+            {% if form.errors %}
+            <p class="mt-3 text-xs text-red-500">Veuillez corriger les erreurs dans le formulaire.</p>
+            {% endif %}
+            <div class="mt-4 flex justify-end">
+                <button type="submit"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-white text-sm font-medium rounded-lg transition-colors">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    Créer l'évaluation
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Evaluations Table -->
+    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                <i data-lucide="list" class="w-4 h-4 text-slate-400"></i>
+                Liste des évaluations
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-500">{{ evaluations.count }}</span>
+            </h2>
+        </div>
+
+        {% if evaluations %}
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="bg-slate-50 text-left">
+                    <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide">Titre</th>
+                    <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide">Type</th>
+                    <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-center">Coefficient</th>
+                    <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-center">Notes saisies</th>
+                    <th class="px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wide text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for evaluation in evaluations %}
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 font-medium text-slate-800">{{ evaluation.title }}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold
+                            {% if evaluation.type == 'EXAM' %}bg-purple-50 text-purple-700
+                            {% elif evaluation.type == 'CC' %}bg-blue-50 text-blue-700
+                            {% else %}bg-orange-50 text-orange-700{% endif %}">
+                            {{ evaluation.get_type_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center text-slate-600 font-medium">× {{ evaluation.coefficient }}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="inline-flex items-center gap-1 text-xs font-medium
+                            {% if evaluation.grade_count > 0 %}text-green-600{% else %}text-slate-400{% endif %}">
+                            <i data-lucide="{% if evaluation.grade_count > 0 %}check-circle{% else %}clock{% endif %}" class="w-3.5 h-3.5"></i>
+                            {{ evaluation.grade_count }} / {{ course.students.count }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <a href="{% url 'grade_edit' evaluation.pk %}"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                Saisir les notes
+                            </a>
+                            <form method="post" action="{% url 'evaluation_delete' evaluation.pk %}"
+                                onsubmit="return confirm('Supprimer cette évaluation et toutes ses notes ?')">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-500 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="px-6 py-12 text-center">
+            <i data-lucide="clipboard" class="w-10 h-10 text-slate-200 mx-auto mb-3"></i>
+            <p class="text-sm text-slate-400">Aucune évaluation créée pour ce cours.</p>
+            <p class="text-xs text-slate-300 mt-1">Utilisez le formulaire ci-dessus pour en créer une.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
