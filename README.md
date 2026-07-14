@@ -50,9 +50,7 @@ EMSI Learn est une plateforme web moderne conçue pour centraliser les ressource
    python manage.py runserver
    ```
 
-## 📸 Aperçu
 
-*(Ajoutez ici des captures d'écran de votre application)*
 
 ---
 © 2026 EMSI Learn - Projet de Fin d'Année
